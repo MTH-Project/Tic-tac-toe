@@ -33,8 +33,17 @@ jobs:
         run: |
           pip install pillow
           python3 - <<'PY'
+          import glob
           from PIL import Image, ImageDraw
-          src = Image.open("icon.png").convert("RGBA")
+          files = sorted(glob.glob("*.png") + glob.glob("*.jpg") + glob.glob("*.jpeg") + glob.glob("*.PNG") + glob.glob("*.JPG"))
+          if not files:
+              print("No image in repo root, keeping default icon")
+              raise SystemExit(0)
+          print("Using icon:", files[0])
+          src = Image.open(files[0]).convert("RGBA")
+          w, h = src.size
+          q = min(w, h)
+          src = src.crop(((w - q) // 2, (h - q) // 2, (w - q) // 2 + q, (h - q) // 2 + q))
           res = "android/app/src/main/res"
           patch = src.crop((0, 0, 24, 24)).convert("RGB").resize((1, 1), Image.LANCZOS)
           bg = "#%02x%02x%02x" % patch.getpixel((0, 0))
